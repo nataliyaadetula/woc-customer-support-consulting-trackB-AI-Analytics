@@ -1,0 +1,11 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE Customers (Customer_ID INTEGER PRIMARY KEY, First_Name TEXT, Last_Name TEXT, Email TEXT, Phone TEXT);
+CREATE TABLE Channels (Channel_ID INTEGER PRIMARY KEY, Channel_Name TEXT NOT NULL UNIQUE);
+CREATE TABLE Inquiry_Topics (Topic_ID INTEGER PRIMARY KEY, Topic_Name TEXT NOT NULL UNIQUE);
+CREATE TABLE Employees (Employee_ID INTEGER PRIMARY KEY, Employee_Name TEXT NOT NULL, Role TEXT);
+CREATE TABLE Support_Tickets (Ticket_ID TEXT PRIMARY KEY NOT NULL, Customer_ID INTEGER REFERENCES Customers(Customer_ID), Channel_ID INTEGER NOT NULL REFERENCES Channels(Channel_ID), Topic_ID INTEGER NOT NULL REFERENCES Inquiry_Topics(Topic_ID), Employee_ID INTEGER REFERENCES Employees(Employee_ID), Date_Received TEXT NOT NULL, Resolution_Time_Hours REAL CHECK(Resolution_Time_Hours >= 0), Fee_Waived TEXT, Customer_Satisfaction_Score REAL);
+CREATE TABLE Interactions (Interaction_ID INTEGER PRIMARY KEY, Ticket_ID TEXT NOT NULL REFERENCES Support_Tickets(Ticket_ID), Employee_ID INTEGER REFERENCES Employees(Employee_ID), Interaction_Date TEXT NOT NULL, Response_Type TEXT NOT NULL CHECK(Response_Type IN ('Human','AI-assisted')), Response_Text TEXT, Human_Reviewed INTEGER NOT NULL DEFAULT 0 CHECK(Human_Reviewed IN (0,1)));
+CREATE INDEX idx_ticket_channel ON Support_Tickets(Channel_ID);
+CREATE INDEX idx_ticket_topic ON Support_Tickets(Topic_ID);
+CREATE INDEX idx_interaction_ticket ON Interactions(Ticket_ID);
+INSERT INTO Channels (Channel_Name) VALUES ('Email'),('Phone'),('Instagram DM'),('Web Form');
